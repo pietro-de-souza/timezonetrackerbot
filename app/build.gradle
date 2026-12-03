@@ -1,0 +1,5 @@
+plugins { id 'com.android.application' }
+android { namespace 'io.timezonetracker.sync'; compileSdk 35
+ defaultConfig { applicationId 'io.timezonetracker.sync'; minSdk 26; targetSdk 35; versionCode 1; versionName '1.0' }
+}
+dependencies { implementation 'androidx.work:work-runtime:2.10.0' }

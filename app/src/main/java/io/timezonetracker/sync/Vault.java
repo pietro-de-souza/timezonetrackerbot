@@ -1,0 +1,7 @@
+package io.timezonetracker.sync;
+import android.content.Context; import android.security.keystore.*; import android.util.Base64; import java.security.KeyStore; import javax.crypto.*; import javax.crypto.spec.GCMParameterSpec;
+final class Vault {
+ static javax.crypto.SecretKey key() throws Exception { KeyStore ks=KeyStore.getInstance("AndroidKeyStore"); ks.load(null); if(!ks.containsAlias("github")){ KeyGenerator g=KeyGenerator.getInstance("AES","AndroidKeyStore"); g.init(new KeyGenParameterSpec.Builder("github",3).setBlockModes("GCM").setEncryptionPaddings("NoPadding").build()); g.generateKey(); } return (javax.crypto.SecretKey)ks.getKey("github",null); }
+ static void save(Context c,String token)throws Exception { Cipher x=Cipher.getInstance("AES/GCM/NoPadding"); x.init(Cipher.ENCRYPT_MODE,key()); c.getSharedPreferences("sync",0).edit().putString("token",Base64.encodeToString(x.doFinal(token.getBytes(java.nio.charset.StandardCharsets.UTF_8)),2)).putString("iv",Base64.encodeToString(x.getIV(),2)).apply(); }
+ static String read(Context c)throws Exception { android.content.SharedPreferences p=c.getSharedPreferences("sync",0); if(!p.contains("token"))return ""; Cipher x=Cipher.getInstance("AES/GCM/NoPadding"); x.init(Cipher.DECRYPT_MODE,key(),new GCMParameterSpec(128,Base64.decode(p.getString("iv",""),2))); return new String(x.doFinal(Base64.decode(p.getString("token",""),2)),java.nio.charset.StandardCharsets.UTF_8); }
+}
