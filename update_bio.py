@@ -34,7 +34,7 @@ def render(existing, now, limit):
     ]
 
     fixed = '\n'.join(lines).strip()
-    candidate = '\n'.join(
+    candidate = '\u2028'.join(
         part for part in [fixed, clock, NOTICE] if part
     )
 
