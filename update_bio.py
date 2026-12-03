@@ -25,12 +25,23 @@ def render(existing, now, limit):
     emoji = '☀️' if 6 <= now.hour < 18 else '🌙'
     clock = f'🕒 {now:%H}:00 ({zone}) {emoji}'
 
+    cleaned = re.sub(
+    r'🕒\s*\d{1,2}:\d{2}\s*\(UTC[^)]*\)\s*[☀🌙]\ufe0f?',
+    '',
+    existing
+    )
+    
+    cleaned = re.sub(
+        r'Updated every 2(?: hours|h)',
+        '',
+        cleaned,
+        flags=re.IGNORECASE
+    )
+    
     lines = [
-        line for line in existing.splitlines()
-        if not CLOCK.fullmatch(line)
-        and line.strip() not in (
-            NOTICE, 'Updated every 2h'
-        )
+        line.strip()
+        for line in cleaned.splitlines()
+        if line.strip()
     ]
 
     fixed = '\n'.join(lines).strip()
