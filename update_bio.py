@@ -15,11 +15,15 @@ def render(existing, now, limit):
     hours, minutes = divmod(abs(offset), 60)
     zone = f'UTC{sign}{hours}' + (f':{minutes:02d}' if minutes else '')
     emoji = '☀️' if 6 <= now.hour < 18 else '🌙'
-    clock = f'🕒 {now:%H:%M} ({zone}) {emoji}'
+    rounded_hour = now.hour - now.hour % 2
+    clock = f'🕒 {rounded_hour:02d}:00 ({zone}) {emoji}'
     if CLOCK.search(existing):
         candidate = CLOCK.sub(lambda _: clock, existing, count=1)
     else:
         candidate = existing + ('\n' if existing else '') + clock
+        notice = 'Updated every 2h'
+        if notice not in candidate.splitlines():
+            candidate += '\n' + notice
     # Conservative UTF-16 budget, including emoji and newlines.
     if len(candidate.encode('utf-16-le')) // 2 > limit:
         return None
